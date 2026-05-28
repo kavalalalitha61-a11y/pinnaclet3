@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AttendX — Cloud Attendance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:#6C3EFA;--purple-light:#EDE9FF;--purple-dark:#5230D6;
+  --teal:#0BBFBF;--green:#22C55E;--red:#F43F5E;--orange:#F97316;
+  --bg:#F1F0F9;--white:#FFFFFF;--dark:#1E1B4B;
+  --text:#374151;--muted:#9CA3AF;--border:#E5E7EB;
+}
+*{font-family:'Nunito',sans-serif}
+body{background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+ 
+/* SIDEBAR */
+.sidebar{width:240px;min-height:100vh;background:var(--dark);display:flex;flex-direction:column;padding:1.5rem 1rem;position:fixed;top:0;left:0;bottom:0}
+.sidebar-logo{display:flex;align-items:center;gap:.6rem;padding:.5rem;margin-bottom:2rem}
+.logo-circle{width:36px;height:36px;background:var(--purple);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:.9rem}
+.logo-text{color:#fff;font-size:1.2rem;font-weight:900}
+.nav-section{font-size:.7rem;font-weight:800;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.1em;padding:.3rem .7rem;margin-bottom:.3rem}
+.nav-item{display:flex;align-items:center;gap:.8rem;padding:.7rem .9rem;border-radius:10px;color:rgba(255,255,255,0.55);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;margin-bottom:.2rem}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:#fff}
+.nav-item.active{background:var(--purple);color:#fff}
+.nav-item .icon{font-size:1rem;width:20px;text-align:center}
+.sidebar-bottom{margin-top:auto;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.1)}
+.user-info{display:flex;align-items:center;gap:.7rem;padding:.7rem}
+.user-avatar{width:34px;height:34px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.85rem}
+.user-name{color:#fff;font-size:.85rem;font-weight:700}
+.user-role{color:rgba(255,255,255,0.4);font-size:.72rem}
+ 
+/* MAIN */
+.main{margin-left:240px;flex:1;padding:2rem;min-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem}
+.page-title{font-size:1.5rem;font-weight:900;color:var(--dark)}
+.page-sub{color:var(--muted);font-size:.85rem;margin-top:.2rem}
+.topbar-right{display:flex;gap:.8rem;align-items:center}
+.date-badge{background:var(--white);border:1px solid var(--border);padding:.5rem 1rem;border-radius:10px;font-size:.83rem;font-weight:700;color:var(--dark)}
+.add-btn{background:var(--purple);color:#fff;border:none;padding:.55rem 1.2rem;border-radius:10px;font-weight:700;font-size:.85rem;cursor:pointer;transition:opacity .2s}
+.add-btn:hover{opacity:.85}
+ 
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem}
+.stat-card{background:var(--white);border-radius:16px;padding:1.3rem;border:1px solid var(--border)}
+.stat-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem}
+.stat-label{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.stat-num{font-size:2rem;font-weight:900;color:var(--dark);line-height:1}
+.stat-change{font-size:.75rem;font-weight:700;margin-top:.3rem}
+.up{color:var(--green)}.down{color:var(--red)}
+ 
+/* GRID LAYOUT */
+.content-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+ 
+/* TABLE */
+.card{background:var(--white);border-radius:16px;padding:1.5rem;border:1px solid var(--border)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}
+.card-title{font-size:1rem;font-weight:800;color:var(--dark)}
+.search-input{padding:.45rem .9rem;border:2px solid var(--border);border-radius:8px;font-size:.82rem;outline:none;transition:border-color .2s;width:180px}
+.search-input:focus{border-color:var(--purple)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.74rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:.6rem .8rem;border-bottom:2px solid var(--border)}
+td{padding:.75rem .8rem;border-bottom:1px solid var(--border);font-size:.86rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(108,62,250,0.03)}
+.avatar-cell{display:flex;align-items:center;gap:.7rem}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:800;flex-shrink:0}
+.emp-name{font-weight:700;color:var(--dark);font-size:.88rem}
+.emp-role{font-size:.74rem;color:var(--muted)}
+.badge{padding:.2rem .65rem;border-radius:100px;font-size:.72rem;font-weight:800}
+.badge-green{background:#DCFCE7;color:var(--green)}
+.badge-red{background:#FFE4E6;color:var(--red)}
+.badge-orange{background:#FEF3C7;color:var(--orange)}
+.badge-blue{background:var(--purple-light);color:var(--purple)}
+.action-btns{display:flex;gap:.4rem}
+.act{background:var(--bg);border:none;padding:.3rem .6rem;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;transition:background .2s}
+.act:hover{background:var(--purple-light);color:var(--purple)}
+ 
+/* MARK ATTENDANCE */
+.mark-card .mark-list{display:flex;flex-direction:column;gap:.8rem;max-height:420px;overflow-y:auto}
+.mark-item{display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:var(--bg);border-radius:10px}
+.mark-name{font-weight:700;font-size:.86rem;color:var(--dark)}
+.mark-id{font-size:.74rem;color:var(--muted)}
+.mark-btns{display:flex;gap:.4rem}
+.mb{border:none;padding:.3rem .7rem;border-radius:6px;font-size:.75rem;font-weight:800;cursor:pointer;transition:all .2s}
+.mb-p{background:#DCFCE7;color:var(--green)}.mb-p:hover,.mb-p.sel{background:var(--green);color:#fff}
+.mb-a{background:#FFE4E6;color:var(--red)}.mb-a:hover,.mb-a.sel{background:var(--red);color:#fff}
+.mb-l{background:#FEF3C7;color:var(--orange)}.mb-l:hover,.mb-l.sel{background:var(--orange);color:#fff}
+.mb-h{background:var(--purple-light);color:var(--purple)}.mb-h:hover,.mb-h.sel{background:var(--purple);color:#fff}
+ 
+/* CHART */
+.chart-bars{display:flex;align-items:flex-end;gap:.5rem;height:120px;margin-top:1rem}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.bar{width:100%;border-radius:6px 6px 0 0;transition:height .5s ease}
+.bar-label{font-size:.72rem;color:var(--muted);font-weight:700}
+.bar-val{font-size:.7rem;color:var(--dark);font-weight:800}
+ 
+/* SUMMARY RING */
+.ring-wrap{display:flex;justify-content:center;margin:1rem 0}
+.ring-labels{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.5rem}
+.ring-label-item{display:flex;align-items:center;gap:.5rem;font-size:.78rem}
+.ring-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+ 
+/* MODAL */
+#emp-modal{display:none;position:fixed;inset:0;background:rgba(30,27,75,0.5);z-index:100;align-items:center;justify-content:center}
+#emp-modal.show{display:flex}
+.emp-form{background:var(--white);border-radius:20px;padding:2rem;width:100%;max-width:480px}
+.ef-title{font-size:1.1rem;font-weight:800;color:var(--dark);margin-bottom:1.2rem}
+.ef-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:1rem}
+.ef-label{font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:.35rem}
+.ef-input{width:100%;padding:.7rem .9rem;border:2px solid var(--border);border-radius:9px;font-size:.88rem;color:var(--dark);outline:none;transition:border-color .2s}
+.ef-input:focus{border-color:var(--purple)}
+.ef-btns{display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.2rem}
+.ef-cancel{background:var(--bg);border:none;padding:.7rem 1.4rem;border-radius:9px;font-weight:700;cursor:pointer}
+.ef-save{background:var(--purple);color:#fff;border:none;padding:.7rem 1.4rem;border-radius:9px;font-weight:700;cursor:pointer}
+ 
+/* TOAST */
+#toast{position:fixed;bottom:2rem;right:2rem;background:var(--dark);color:#fff;padding:.8rem 1.4rem;border-radius:12px;font-size:.88rem;font-weight:700;z-index:200;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}
+#toast.show{opacity:1;transform:translateY(0)}
+ 
+@media(max-width:900px){
+  .sidebar{width:60px;padding:1rem .5rem}
+  .sidebar-logo .logo-text,.nav-item span,.user-name,.user-role,.nav-section{display:none}
+  .main{margin-left:60px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .content-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+ 
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-circle">A</div>
+    <div class="logo-text">AttendX</div>
+  </div>
+  <div class="nav-section">Main</div>
+  <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">📊</span><span>Dashboard</span></div>
+  <div class="nav-item" onclick="showPage('attendance')"><span class="icon">✅</span><span>Mark Attendance</span></div>
+  <div class="nav-item" onclick="showPage('employees')"><span class="icon">👥</span><span>Employees</span></div>
+  <div class="nav-item" onclick="showPage('reports')"><span class="icon">📈</span><span>Reports</span></div>
+  <div class="nav-section" style="margin-top:1rem">Settings</div>
+  <div class="nav-item"><span class="icon">⚙️</span><span>Settings</span></div>
+  <div class="sidebar-bottom">
+    <div class="user-info">
+      <div class="user-avatar">AD</div>
+      <div><div class="user-name">Admin</div><div class="user-role">HR Manager</div></div>
+    </div>
+  </div>
+</aside>
+ 
+<!-- MAIN -->
+<main class="main" id="main-content">
+ 
+  <!-- DASHBOARD PAGE -->
+  <div id="page-dashboard">
+    <div class="topbar">
+      <div><div class="page-title">Dashboard</div><div class="page-sub">Track your team's attendance in real-time</div></div>
+      <div class="topbar-right">
+        <div class="date-badge" id="today-date"></div>
+        <button class="add-btn" onclick="openModal()">+ Add Employee</button>
+      </div>
+    </div>
+ 
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-label">Total Employees</div>
+          <div class="stat-icon" style="background:#EDE9FF">👥</div>
+        </div>
+        <div class="stat-num" id="total-emp">—</div>
+        <div class="stat-change up">↑ 2 this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-label">Present Today</div>
+          <div class="stat-icon" style="background:#DCFCE7">✅</div>
+        </div>
+        <div class="stat-num" id="present-count" style="color:var(--green)">—</div>
+        <div class="stat-change up" id="present-pct"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-label">Absent Today</div>
+          <div class="stat-icon" style="background:#FFE4E6">❌</div>
+        </div>
+        <div class="stat-num" id="absent-count" style="color:var(--red)">—</div>
+        <div class="stat-change down" id="absent-pct"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-label">On Leave</div>
+          <div class="stat-icon" style="background:#FEF3C7">🏖️</div>
+        </div>
+        <div class="stat-num" id="leave-count" style="color:var(--orange)">—</div>
+        <div class="stat-change" style="color:var(--muted)">Approved leaves</div>
+      </div>
+    </div>
+ 
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Employee Attendance</div>
+          <input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this.value)"/>
+        </div>
+        <table id="att-table">
+          <thead><tr><th>Employee</th><th>Dept</th><th>Check In</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="att-body"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:1.2rem">
+          <div class="card-header"><div class="card-title">Weekly Overview</div></div>
+          <div class="chart-bars" id="weekly-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Today's Summary</div></div>
+          <svg viewBox="0 0 120 120" width="120" height="120" style="display:block;margin:1rem auto">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#E5E7EB" stroke-width="14"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#22C55E" stroke-width="14" stroke-dasharray="314" stroke-dashoffset="80" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#F43F5E" stroke-width="14" stroke-dasharray="314" stroke-dashoffset="235" stroke-linecap="round" transform="rotate(-90 60 60)" opacity=".7"/>
+            <text x="60" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#1E1B4B" id="ring-pct">—%</text>
+          </svg>
+          <div class="ring-labels">
+            <div class="ring-label-item"><div class="ring-dot" style="background:var(--green)"></div><span id="rl-present">Present</span></div>
+            <div class="ring-label-item"><div class="ring-dot" style="background:var(--red)"></div><span id="rl-absent">Absent</span></div>
+            <div class="ring-label-item"><div class="ring-dot" style="background:var(--orange)"></div><span id="rl-leave">On Leave</span></div>
+            <div class="ring-label-item"><div class="ring-dot" style="background:var(--purple)"></div><span id="rl-halfday">Half Day</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- MARK ATTENDANCE PAGE -->
+  <div id="page-attendance" style="display:none">
+    <div class="topbar">
+      <div><div class="page-title">Mark Attendance</div><div class="page-sub">Record today's attendance for all employees</div></div>
+      <div class="topbar-right">
+        <div class="date-badge" id="mark-date"></div>
+        <button class="add-btn" onclick="saveAllAttendance()">💾 Save All</button>
+      </div>
+    </div>
+    <div class="card mark-card">
+      <div class="card-header">
+        <div class="card-title">Today's Roll Call</div>
+        <div style="font-size:.82rem;color:var(--muted)">P = Present · A = Absent · L = Leave · H = Half Day</div>
+      </div>
+      <div class="mark-list" id="mark-list"></div>
+    </div>
+  </div>
+ 
+  <!-- EMPLOYEES PAGE -->
+  <div id="page-employees" style="display:none">
+    <div class="topbar">
+      <div><div class="page-title">Employees</div><div class="page-sub">Manage your team members</div></div>
+      <div class="topbar-right">
+        <button class="add-btn" onclick="openModal()">+ Add Employee</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">All Employees</div>
+        <input class="search-input" placeholder="🔍 Search..."/>
+      </div>
+      <table>
+        <thead><tr><th>Employee</th><th>ID</th><th>Department</th><th>Phone</th><th>Attendance %</th><th>Status</th></tr></thead>
+        <tbody id="emp-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+ 
+  <!-- REPORTS PAGE -->
+  <div id="page-reports" style="display:none">
+    <div class="topbar">
+      <div><div class="page-title">Reports</div><div class="page-sub">Attendance analytics and exports</div></div>
+      <div class="topbar-right">
+        <button class="add-btn" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div class="stat-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card"><div class="stat-top"><div class="stat-label">Avg Attendance</div><div class="stat-icon" style="background:#EDE9FF">📊</div></div><div class="stat-num" style="color:var(--purple)">87%</div><div class="stat-change up">↑ 3% vs last month</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-label">Perfect Attendance</div><div class="stat-icon" style="background:#DCFCE7">🏆</div></div><div class="stat-num" style="color:var(--green)">4</div><div class="stat-change up">This month</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-label">Total Leaves</div><div class="stat-icon" style="background:#FEF3C7">📅</div></div><div class="stat-num" style="color:var(--orange)">12</div><div class="stat-change" style="color:var(--muted)">This month</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-label">Late Arrivals</div><div class="stat-icon" style="background:#FFE4E6">⏰</div></div><div class="stat-num" style="color:var(--red)">7</div><div class="stat-change down">↑ 2 vs last week</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Monthly Attendance Report</div></div>
+      <table>
+        <thead><tr><th>Employee</th><th>Present</th><th>Absent</th><th>Leave</th><th>Half Day</th><th>Attendance %</th><th>Grade</th></tr></thead>
+        <tbody id="report-body"></tbody>
+      </table>
+    </div>
+  </div>
+ 
+</main>
+ 
+<!-- ADD EMPLOYEE MODAL -->
+<div id="emp-modal">
+  <div class="emp-form">
+    <div class="ef-title">➕ Add New Employee</div>
+    <div class="ef-grid">
+      <div><div class="ef-label">First Name</div><input class="ef-input" id="ef-fname" placeholder="John"/></div>
+      <div><div class="ef-label">Last Name</div><input class="ef-input" id="ef-lname" placeholder="Doe"/></div>
+      <div><div class="ef-label">Employee ID</div><input class="ef-input" id="ef-id" placeholder="EMP-XXX"/></div>
+      <div><div class="ef-label">Department</div>
+        <select class="ef-input" id="ef-dept">
+          <option>Engineering</option><option>Marketing</option><option>HR</option>
+          <option>Finance</option><option>Operations</option><option>Sales</option>
+        </select>
+      </div>
+      <div><div class="ef-label">Phone</div><input class="ef-input" id="ef-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      <div><div class="ef-label">Email</div><input class="ef-input" id="ef-email" placeholder="john@company.com"/></div>
+    </div>
+    <div class="ef-btns">
+      <button class="ef-cancel" onclick="closeEmpModal()">Cancel</button>
+      <button class="ef-save" onclick="addEmployee()">Save Employee</button>
+    </div>
+  </div>
+</div>
+ 
+<div id="toast">✅ Attendance saved!</div>
+ 
+<script>
+const COLORS = ['#6C3EFA','#0BBFBF','#F97316','#F43F5E','#22C55E','#3B82F6','#EC4899','#10B981'];
+let employees = [
+  {id:'EMP-001',name:'Riya Sharma',dept:'Engineering',phone:'+91 98765 43210',email:'riya@co.com',status:'Present',checkin:'09:02 AM',att:95},
+  {id:'EMP-002',name:'Arjun Mehta',dept:'Marketing',phone:'+91 87654 32109',email:'arjun@co.com',status:'Present',checkin:'08:55 AM',att:90},
+  {id:'EMP-003',name:'Priya Nair',dept:'HR',phone:'+91 76543 21098',email:'priya@co.com',status:'Absent',checkin:'—',att:78},
+  {id:'EMP-004',name:'Kabir Verma',dept:'Finance',phone:'+91 65432 10987',email:'kabir@co.com',status:'On Leave',checkin:'—',att:88},
+  {id:'EMP-005',name:'Sneha Pillai',dept:'Engineering',phone:'+91 54321 09876',email:'sneha@co.com',status:'Present',checkin:'09:15 AM',att:92},
+  {id:'EMP-006',name:'Dev Patel',dept:'Sales',phone:'+91 43210 98765',email:'dev@co.com',status:'Half Day',checkin:'09:30 AM',att:83},
+  {id:'EMP-007',name:'Ananya Rao',dept:'Operations',phone:'+91 32109 87654',email:'ananya@co.com',status:'Present',checkin:'08:48 AM',att:97},
+  {id:'EMP-008',name:'Rohan Das',dept:'Engineering',phone:'+91 21098 76543',email:'rohan@co.com',status:'Absent',checkin:'—',att:72},
+];
+ 
+let markStatus = {};
+ 
+function init() {
+  const now = new Date();
+  const ds = now.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('today-date').textContent = ds;
+  const md = document.getElementById('mark-date');
+  if(md) md.textContent = ds;
+  employees.forEach(e=>markStatus[e.id]=e.status);
+  renderAll();
+}
+ 
+function renderAll() {
+  renderTable();
+  renderStats();
+  renderWeekly();
+  renderMarkList();
+  renderEmpTable();
+  renderReports();
+}
+ 
+function renderStats() {
+  const total = employees.length;
+  const present = employees.filter(e=>e.status==='Present').length;
+  const absent = employees.filter(e=>e.status==='Absent').length;
+  const leave = employees.filter(e=>e.status==='On Leave').length;
+  const half = employees.filter(e=>e.status==='Half Day').length;
+  document.getElementById('total-emp').textContent = total;
+  document.getElementById('present-count').textContent = present;
+  document.getElementById('absent-count').textContent = absent;
+  document.getElementById('leave-count').textContent = leave;
+  document.getElementById('present-pct').textContent = `↑ ${Math.round(present/total*100)}% attendance rate`;
+  document.getElementById('absent-pct').textContent = `↓ ${Math.round(absent/total*100)}% of team`;
+  document.getElementById('ring-pct').textContent = Math.round(present/total*100)+'%';
+  document.getElementById('rl-present').textContent = `Present (${present})`;
+  document.getElementById('rl-absent').textContent = `Absent (${absent})`;
+  document.getElementById('rl-leave').textContent = `On Leave (${leave})`;
+  document.getElementById('rl-halfday').textContent = `Half Day (${half})`;
+}
+ 
+function renderTable() {
+  const tbody = document.getElementById('att-body');
+  tbody.innerHTML = employees.map((e,i)=>{
+    const sBadge = e.status==='Present'?'badge-green':e.status==='Absent'?'badge-red':e.status==='On Leave'?'badge-orange':'badge-blue';
+    return `<tr>
+      <td><div class="avatar-cell"><div class="av" style="background:${COLORS[i%COLORS.length]}">${e.name.charAt(0)}</div><div><div class="emp-name">${e.name}</div><div class="emp-role">${e.id}</div></div></div></td>
+      <td>${e.dept}</td>
+      <td>${e.checkin}</td>
+      <td><span class="badge ${sBadge}">${e.status}</span></td>
+      <td><div class="action-btns">
+        <button class="act" onclick="cycleStatus(${i})">↻</button>
+        <button class="act" onclick="removeEmp(${i})">🗑</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+ 
+function renderEmpTable() {
+  const tbody = document.getElementById('emp-table-body');
+  if(!tbody) return;
+  tbody.innerHTML = employees.map((e,i)=>`
+    <tr>
+      <td><div class="avatar-cell"><div class="av" style="background:${COLORS[i%COLORS.length]}">${e.name.charAt(0)}</div><div><div class="emp-name">${e.name}</div><div class="emp-role">${e.email}</div></div></div></td>
+      <td>${e.id}</td><td>${e.dept}</td><td>${e.phone}</td>
+      <td><strong>${e.att}%</strong></td>
+      <td><span class="badge badge-green">Active</span></td>
+    </tr>
+  `).join('');
+}
+ 
+function renderReports() {
+  const tbody = document.getElementById('report-body');
+  if(!tbody) return;
+  tbody.innerHTML = employees.map((e,i)=>{
+    const p=Math.round(e.att*22/100), a=22-p-2-1, grade=e.att>=90?'A':e.att>=80?'B':e.att>=70?'C':'D';
+    const gc=grade==='A'?'badge-green':grade==='B'?'badge-blue':grade==='C'?'badge-orange':'badge-red';
+    return `<tr>
+      <td><div class="avatar-cell"><div class="av" style="background:${COLORS[i%COLORS.length]}">${e.name.charAt(0)}</div><div class="emp-name">${e.name}</div></div></td>
+      <td style="color:var(--green);font-weight:800">${p}</td>
+      <td style="color:var(--red);font-weight:800">${a}</td>
+      <td style="color:var(--orange);font-weight:800">2</td>
+      <td style="color:var(--purple);font-weight:800">1</td>
+      <td><strong>${e.att}%</strong></td>
+      <td><span class="badge ${gc}">${grade}</span></td>
+    </tr>`;
+  }).join('');
+}
+ 
+function renderMarkList() {
+  const list = document.getElementById('mark-list');
+  if(!list) return;
+  list.innerHTML = employees.map((e,i)=>{
+    const cur = markStatus[e.id]||'Present';
+    return `<div class="mark-item">
+      <div class="avatar-cell"><div class="av" style="background:${COLORS[i%COLORS.length]}">${e.name.charAt(0)}</div><div><div class="mark-name">${e.name}</div><div class="mark-id">${e.id} · ${e.dept}</div></div></div>
+      <div class="mark-btns">
+        <button class="mb mb-p ${cur==='Present'?'sel':''}" onclick="setMark('${e.id}','Present',this)">P</button>
+        <button class="mb mb-a ${cur==='Absent'?'sel':''}" onclick="setMark('${e.id}','Absent',this)">A</button>
+        <button class="mb mb-l ${cur==='On Leave'?'sel':''}" onclick="setMark('${e.id}','On Leave',this)">L</button>
+        <button class="mb mb-h ${cur==='Half Day'?'sel':''}" onclick="setMark('${e.id}','Half Day',this)">H</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+ 
+function setMark(id, status, btn) {
+  markStatus[id] = status;
+  const row = btn.closest('.mark-item');
+  row.querySelectorAll('.mb').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+ 
+function saveAllAttendance() {
+  employees.forEach(e=>{if(markStatus[e.id]) e.status=markStatus[e.id]});
+  renderAll();
+  showToast('✅ Attendance saved for all employees!');
+}
+ 
+function cycleStatus(i) {
+  const statuses = ['Present','Absent','On Leave','Half Day'];
+  const cur = statuses.indexOf(employees[i].status);
+  employees[i].status = statuses[(cur+1)%statuses.length];
+  employees[i].checkin = employees[i].status==='Present'?'09:0'+Math.floor(Math.random()*9)+' AM':'—';
+  renderAll();
+}
+ 
+function removeEmp(i) {
+  if(confirm(`Remove ${employees[i].name}?`)){employees.splice(i,1);renderAll();}
+}
+ 
+function renderWeekly() {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const vals = [88,92,85,95,90,78,0];
+  const chart = document.getElementById('weekly-chart');
+  if(!chart) return;
+  chart.innerHTML = days.map((d,i)=>`
+    <div class="bar-wrap">
+      <div class="bar-val">${vals[i]?vals[i]+'%':''}</div>
+      <div class="bar" style="height:${vals[i]}%;background:${i===3?'var(--purple)':'var(--purple-light)'};min-height:4px"></div>
+      <div class="bar-label">${d}</div>
+    </div>
+  `).join('');
+}
+ 
+function filterTable(q) {
+  const rows = document.querySelectorAll('#att-body tr');
+  rows.forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none'});
+}
+ 
+function openModal(){document.getElementById('emp-modal').classList.add('show')}
+function closeEmpModal(){document.getElementById('emp-modal').classList.remove('show')}
+ 
+function addEmployee() {
+  const fn=document.getElementById('ef-fname').value;
+  const ln=document.getElementById('ef-lname').value;
+  const id=document.getElementById('ef-id').value||'EMP-00'+(employees.length+1);
+  const dept=document.getElementById('ef-dept').value;
+  const phone=document.getElementById('ef-phone').value;
+  const email=document.getElementById('ef-email').value;
+  if(!fn||!ln){alert('Please enter name');return;}
+  employees.push({id,name:`${fn} ${ln}`,dept,phone,email,status:'Present',checkin:'09:00 AM',att:100});
+  markStatus[id]='Present';
+  closeEmpModal();
+  renderAll();
+  showToast(`✅ ${fn} ${ln} added!`);
+}
+ 
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+ 
+function showPage(name) {
+  ['dashboard','attendance','employees','reports'].forEach(p=>{
+    document.getElementById(`page-${p}`).style.display = p===name?'block':'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if(name==='attendance') renderMarkList();
+}
+ 
+function exportCSV() {
+  let csv = 'Name,ID,Department,Status,Check In,Attendance %\n';
+  employees.forEach(e=>csv+=`${e.name},${e.id},${e.dept},${e.status},${e.checkin},${e.att}%\n`);
+  const a=document.createElement('a');
+  a.href='data:text/csv,'+encodeURIComponent(csv);
+  a.download='attendance-report.csv'; a.click();
+  showToast('📥 CSV exported!');
+}
+ 
+init();
+</script>
+</body>
+</html>
